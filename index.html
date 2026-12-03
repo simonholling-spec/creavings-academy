@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mein Zyklus</title>
+<meta name="theme-color" content="#ff4f86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Zyklus">
+<style>[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and playful, never clinical
+   IDEA a mood-ring for the cycle: the whole app takes on the colour of the phase you are in (raspberry, apricot, orchid, rosé, plum)
+   PICTURE a big glowing day bubble ringed by one dot per cycle day, with soft blobs and sparkles
+   COLOUR phase-tinted blush ground, raspberry for bleeding, orchid violet for fertile, white cards
+   TYPE Fraunces soft + Nunito
+   LAYOUT phone: day strip, bubble, log card, insight cards, calendar; laptop: bubble + log left, insights + calendar right */
+:root{color-scheme:light dark;--ink:light-dark(#3b1531,#fbeef5);--mute:light-dark(#8d6880,#cfaec2);--card:light-dark(#ffffff,#2a1828);--line:light-dark(#f4d9e6,#43283d);--per:#ff4f86;--perL:light-dark(#ffd2e1,#5c2240);--fer:light-dark(#eadbff,#3b2860);--ferI:#9350ff;--e2:#ff7a59;--p4:#9350ff;--lh:#2fbfa5;--fsh:light-dark(#bba0b3,#9c8494);--a:#ff4f86;--b:#ffa3c0;--tint:light-dark(#fff0f5,#24111f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-ph=men]{--a:#ff4f86;--b:#ffa3c0;--tint:light-dark(#fff0f5,#26101e)}
+body[data-ph=fol]{--a:#ff7f5c;--b:#ffc4a3;--tint:light-dark(#fff4ee,#271712)}
+body[data-ph=ovu]{--a:#9350ff;--b:#ff8fd8;--tint:light-dark(#f7efff,#1d1330)}
+body[data-ph=lut]{--a:#e2639c;--b:#f8b9d3;--tint:light-dark(#fdf0f6,#27121e)}
+body[data-ph=pms]{--a:#8c56c4;--b:#dc9ee0;--tint:light-dark(#f6eefb,#1e1329)}
+body[data-ph=hc]{--a:#f0628f;--b:#ffc1d6;--tint:light-dark(#fff3f7,#25121d)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--tint);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0;transition:background-color .6s}
+h1,h2,h3,.disp{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+.band{padding-block:clamp(16px,3vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:clamp(30px,4vw,40px)}
+.top .sub{font-size:14px;color:var(--mute);font-weight:600}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 var(--line)}
+.cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.stick{position:sticky;top:12px}}
+.strip{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr)) 44px;gap:4px;align-items:center}
+.sd{border:0;background:transparent;color:var(--ink);cursor:pointer;display:grid;justify-items:center;gap:4px;padding:4px 0;font:700 15px Nunito}
+.sd small{font-size:12px;color:var(--mute);font-weight:700}
+.sd i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--card)}
+.sd.flow i{background:var(--per);color:#fff}
+.sd.pred i{box-shadow:inset 0 0 0 2px var(--per);color:var(--per)}
+.sd.fer i{background:var(--fer);color:var(--ferI)}
+.sd.sel i{outline:3px solid var(--a);outline-offset:2px}
+.sd.today small{color:var(--a)}
+.arr{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:22px;cursor:pointer}
+.hero{position:relative;width:min(100%,460px);aspect-ratio:1/1;margin:8px auto 0}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.ht{position:absolute;inset:22%;display:grid;place-content:center;justify-items:center;text-align:center;color:#fff;pointer-events:none;gap:2px}
+.ht .k{font-weight:800;font-size:clamp(13px,3.4vw,16px);opacity:.95}
+.ht .big{font:800 clamp(44px,13vw,76px)/1 Fraunces,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.03em}
+.ht .s{font-weight:700;font-size:clamp(14px,3.6vw,17px)}
+.ht .pl{margin-top:8px;background:#ffffff33;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.cta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font:800 16px Nunito,sans-serif;min-height:48px;padding:10px 22px;border-radius:99px;border:0;background:var(--a);color:#fff;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--a) 35%,transparent)}
+.btn.soft{background:var(--card);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.warn{background:var(--per)}
+.fw{text-align:center;font-size:14px;color:var(--mute);font-weight:700;margin-top:10px}
+.card{background:var(--card);border-radius:24px;padding:20px;border:1px solid var(--line)}
+.card+.card{margin-top:16px}
+.lab{font-size:13px;color:var(--mute);font-weight:800;margin-bottom:6px}
+.row+.row{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:700 15px Nunito,sans-serif;min-height:42px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--b)}
+.chip[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#fff}
+.chip.fl[aria-pressed=true]{background:var(--per);border-color:var(--per)}
+.chip svg{width:12px;height:16px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+textarea,input,select{font:600 16px Nunito,sans-serif;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:transparent;color:var(--ink)}
+textarea{width:100%;resize:vertical;min-height:60px}
+select option{background:var(--card);color:var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.ic{border-radius:22px;padding:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.ic.hot{background:linear-gradient(140deg,var(--a),var(--b));color:#fff;border:0}
+.ic.hot .lab{color:#ffffffd0}
+.ic h3{font-size:21px;margin-bottom:6px}
+.ic p{margin:0;font-size:15px}
+.ic ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.meter{display:flex;gap:4px;margin:8px 0}.meter i{flex:1;height:8px;border-radius:4px;background:#ffffff45}.meter i.on{background:#fff}
+.hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:10px;font-size:14px}
+.hl div{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{font-size:12px;color:var(--mute);text-align:center;font-weight:800;padding-bottom:4px}
+.cd{position:relative;aspect-ratio:1/1;border:0;border-radius:50%;background:transparent;color:var(--ink);font:700 15px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.cd:hover{background:var(--tint)}
+.cd.fer{background:var(--fer);color:var(--ferI)}
+.cd.ovu{box-shadow:inset 0 0 0 2px var(--ferI)}
+.cd.flow{background:var(--per);color:#fff}
+.cd.pred{box-shadow:inset 0 0 0 2px var(--per);color:var(--per)}
+.cd.today{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.cd.sel{outline:3px solid var(--a);outline-offset:1px}
+.cd.out{opacity:.35}
+.cd .sy{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--a)}
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calnav b{font:700 18px Fraunces,serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mute);font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:50%;display:inline-block}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pt{width:100%;border-collapse:collapse;font-size:15px}
+.pt th{font-size:12px;color:var(--mute);font-weight:800;text-align:center;padding:4px 2px}
+.pt th:first-child,.pt td:first-child{text-align:left}
+.pt td{padding:7px 2px;border-top:1px solid var(--line);text-align:center}
+.pt td b{font-weight:800}
+.pt .sm{display:none}
+@media(max-width:600px){.pt .lg{display:none}.pt .sm{display:inline}.pt th,.pt td{font-size:12px}.pt td:first-child{font-size:14px}}
+.bub{display:inline-block;border-radius:50%;background:var(--a);vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.stats b{display:block;font:700 24px/1.1 Fraunces,serif}
+.stats span{font-size:13px;color:var(--mute);font-weight:700}
+table.h{border-collapse:collapse;width:100%;font-size:15px}
+table.h th,table.h td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+table.h th{font-size:12px;color:var(--mute);font-weight:800}
+td.n{white-space:nowrap}
+.set{display:grid;gap:14px}
+.set label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:800}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+.onb{display:grid;gap:14px}
+.onb h2{font-size:28px;margin:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--card);padding:8px 8px 8px 18px;border-radius:99px;display:flex;gap:10px;align-items:center;font-weight:700;z-index:5}
+.toast[hidden]{display:none}
+.toast button{background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:99px;min-height:36px;padding:4px 12px;font:800 14px Nunito;cursor:pointer}
+svg text{font-family:Nunito,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dotr{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.glow{animation:gl 6s ease-in-out infinite alternate}@keyframes gl{to{transform:translate(4%,3%) scale(1.06)}}}
+@media(max-width:600px){.card,.ic{padding:16px}.sd i{width:34px;height:34px}.strip{grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px}.arr{width:32px}}
+</style>
+</head><body>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Mein Zyklus</h1><div class="sub" id="store">Wird geladen …</div></div>
+    <button class="iconbtn" id="goSet" type="button" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+  </div>
+
+  <div class="cols">
+    <div class="stick">
+      <div class="strip" id="strip"></div>
+      <div id="heroWrap">
+        <div class="hero" id="hero"><div class="ht" id="ht"></div></div>
+        <div class="cta" id="cta"></div>
+        <div class="fw" id="fw"></div>
+      </div>
+      <div class="card onb" id="onb" hidden>
+        <h2>Schön, dass du da bist</h2>
+        <p class="note" style="margin:0">Trag den ersten Tag deiner letzten Periode ein. Danach rechnet die App deine Phasen, fruchtbaren Tage und die nächste Periode aus.</p>
+        <div class="two">
+          <label class="lab" for="oStart">Letzte Periode begann am<input id="oStart" type="date"></label>
+          <label class="lab" for="oLen">Sie dauert meist (Tage)<input id="oLen" type="number" min="2" max="10" value="5" inputmode="numeric"></label>
+        </div>
+        <label class="lab" for="oCt">Verhütung<select id="oCt"></select></label>
+        <button class="btn" id="oGo" type="button">Los geht's</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="log"></div>
+      <div class="ins" id="ins" style="margin-top:16px"></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap cols" style="margin-top:0">
+  <div class="card">
+    <h2>Kalender</h2>
+    <div class="calnav"><button class="arr" id="prev" type="button" aria-label="Vorheriger Monat">‹</button><b id="mon"></b><button class="arr" id="next" type="button" aria-label="Nächster Monat">›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--per)"></i>Periode</span>
+      <span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--per)"></i>Erwartet</span>
+      <span><i class="sw" style="background:var(--fer)"></i>Fruchtbar</span>
+      <span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--ferI)"></i>Eisprung</span>
+      <span><i class="dot" style="background:var(--a);width:6px;height:6px"></i>Eintrag</span>
+    </div>
+  </div>
+  <div class="card" id="hormCard">
+    <h2 id="hTitle">Hormone</h2>
+    <div class="fig" id="horm"></div>
+    <div class="hl" id="hl"></div>
+    <p class="note" id="hNote">Typischer Verlauf, an deine Zykluslänge angepasst. Keine Messwerte.</p>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap cols" style="margin-top:0">
+  <div class="card">
+    <h2>Deine Muster</h2>
+    <p class="note" style="margin:-4px 0 12px">Wann deine Symptome und Stimmungen auftreten, nach Phase. Je mehr Zyklen du einträgst, desto genauer.</p>
+    <div style="overflow-x:auto"><table class="pt" id="pat"></table></div>
+  </div>
+  <div class="card">
+    <h2>Verlauf</h2>
+    <div class="stats" id="stats"></div>
+    <div style="overflow-x:auto"><table class="h"><thead><tr><th>Beginn</th><th>Zyklus</th><th>Periode</th></tr></thead><tbody id="hist"></tbody></table></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0" id="setBand"><div class="wrap">
+  <div class="card set">
+    <h2>Einstellungen</h2>
+    <div class="two">
+      <label for="ctIn">Verhütungsmethode<select id="ctIn"></select></label>
+      <label for="ctFrom">Seit<input id="ctFrom" type="date"></label>
+    </div>
+    <p class="note" id="ctNote" style="margin:0"></p>
+    <div class="two">
+      <label for="clIn">Zykluslänge, solange zu wenig Daten (Tage)<input id="clIn" type="number" min="20" max="45" inputmode="numeric"></label>
+      <label for="plIn">Periodendauer, solange zu wenig Daten (Tage)<input id="plIn" type="number" min="2" max="10" inputmode="numeric"></label>
+    </div>
+    <div class="chips" id="bk" hidden>
+      <button class="chip" id="bkSave" type="button">Backup speichern</button>
+      <label class="chip" for="bkLoad" style="cursor:pointer">Backup laden<input id="bkLoad" type="file" accept="application/json,.json" hidden></label>
+    </div>
+    <div class="chips">
+      <button class="chip" id="wipe" type="button">Alle Daten löschen</button>
+      <button class="btn warn" id="wipeOk" type="button" hidden>Ja, wirklich alles löschen</button>
+    </div>
+    <p class="note" style="margin:0">Die fruchtbaren Tage sind eine Kalender-Schätzung (Eisprung etwa 14 Tage vor der nächsten Periode). Zur Verhütung reicht das nicht; dafür braucht es Temperatur, Zervixschleim oder LH-Tests nach einer anerkannten Methode.</p>
+  </div>
+</div></div>
+
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="undo" type="button">Rückgängig</button></div>
+
+<script>
+{
+const PWA=true;
+const DAY=864e5;
+const toN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/DAY)};
+const toS=n=>new Date(n*DAY).toISOString().slice(0,10);
+const dt=n=>new Date(n*DAY);
+const nw=new Date();
+const TODAY=Math.round(Date.UTC(nw.getFullYear(),nw.getMonth(),nw.getDate())/DAY);
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const fmt=n=>{const d=dt(n),m=MON[d.getUTCMonth()];return d.getUTCDate()+'. '+(m.length>4?m.slice(0,3)+'.':m)};
+const fmtL=n=>{const d=dt(n);return WD[d.getUTCDay()]+', '+d.getUTCDate()+'. '+MON[d.getUTCMonth()]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+const SYM=[['krampf','Krämpfe'],['kopf','Kopfschmerzen'],['rueck','Rückenschmerzen'],['brust','Brustspannen'],['blaeh','Blähbauch'],['uebel','Übelkeit'],['muede','Müdigkeit'],['haut','Unreine Haut'],['heiss','Heißhunger'],['schlaf','Schlecht geschlafen'],['schmier','Schmierblutung']];
+const MOOD=[['gut','Gut'],['energie','Energiegeladen'],['ruhig','Ausgeglichen'],['sensibel','Sensibel'],['gereizt','Gereizt'],['traurig','Traurig'],['unruhig','Unruhig']];
+const MUC=[['trocken','Trocken'],['klebrig','Klebrig'],['cremig','Cremig'],['spinnbar','Klar & spinnbar']];
+const FLOW=['Keine','Leicht','Mittel','Stark'];
+const LBL=Object.fromEntries([...SYM,...MOOD.map(([k,v])=>['m:'+k,v])]);
+
+const CT={
+ keine:{n:'Keine',k:'nat'},kondom:{n:'Kondom',k:'nat'},kupfer:{n:'Kupferspirale / -kette / -ball',k:'nat'},nfp:{n:'NFP / symptothermal',k:'nat'},
+ pille:{n:'Pille (Kombipille)',k:'sup',d:'Pille genommen'},minipille:{n:'Minipille',k:'pro',d:'Pille genommen'},ring:{n:'Vaginalring',k:'sup'},pflaster:{n:'Verhütungspflaster',k:'sup'},
+ hormonspirale:{n:'Hormonspirale',k:'pro'},implantat:{n:'Hormonstäbchen',k:'pro'},spritze:{n:'Dreimonatsspritze',k:'sup'},sonst:{n:'Sonstige',k:'nat'}
+};
+const CTNOTE={
+ nat:'Natürlicher Zyklus: Eisprung, fruchtbare Tage und Hormonverlauf werden berechnet.',
+ sup:'Diese Methode unterdrückt den Eisprung. Es gibt keine fruchtbaren Tage und keinen natürlichen Hormonverlauf; die Blutung in der Pause ist eine Abbruchblutung. Die App zeigt dann Blutung, Symptome und Muster.',
+ pro:'Gestagen-Methode: Der Eisprung ist oft, aber nicht immer unterdrückt und Blutungen werden häufig unregelmäßig. Fruchtbare Tage und Phasen werden deshalb nicht berechnet.'
+};
+
+const PH={
+ men:{n:'Periode',c:'#ff4f86',hor:'Östrogen und Progesteron sind ganz unten. Weniger Energie, Krämpfe oder Frieren sind jetzt normal.',lvl:2,sp:'Sanft und nach Gefühl',tips:['Yoga, Stretching, Spazierengehen','Lockeres Radfahren oder Schwimmen','Fühlst du dich fit, ist normales Training völlig ok']},
+ fol:{n:'Follikelphase',c:'#ff9a78',hor:'Östrogen steigt jeden Tag. Viele fühlen sich jetzt wacher, mutiger und belastbarer.',lvl:4,sp:'Aufbauen',tips:['Krafttraining mit steigenden Gewichten','HIIT und Intervalle','Neue Kurse und Bewegungen ausprobieren']},
+ ovu:{n:'Eisprung',c:'#9350ff',hor:'Östrogen auf dem Höhepunkt, die LH-Spitze löst den Eisprung aus. Oft das Energie-Hoch des Monats.',lvl:5,sp:'Volle Power',tips:['Maximalkraft, Sprints, Tanzen','Gründlich aufwärmen, saubere Landungen','Gute Tage für persönliche Bestleistungen']},
+ lut:{n:'Lutealphase',c:'#ef7fb0',hor:'Progesteron übernimmt. Körpertemperatur und Appetit steigen leicht, du wirst ruhiger.',lvl:3,sp:'Ausdauer und Balance',tips:['Moderates Krafttraining','Joggen oder Radeln im Wohlfühltempo','Mehr trinken, Hitze ist jetzt anstrengender']},
+ pms:{n:'Vor der Periode',c:'#a46ad8',hor:'Progesteron und Östrogen fallen ab. Typische PMS-Zeit: dünneres Nervenkostüm, Spannungsgefühle, unruhiger Schlaf.',lvl:2,sp:'Runterfahren',tips:['Pilates, Yoga, lange Spaziergänge','Leichtes Krafttraining mit weniger Sätzen','Schlaf und Pausen zuerst']},
+ hc:{n:'Hormonelle Verhütung',c:'#f0628f',hor:'',lvl:3,sp:'Ganz nach Gefühl',tips:['Ohne natürlichen Zyklus gibt es keine hormonbedingten Leistungsphasen','Trag Energie und Stimmung ein, die Muster zeigen dir deine guten Tage']}
+};
+const FERT=['niedrig','mittel','hoch','sehr hoch'];
+const PKEYS=['men','fol','ovu','lut','pms'];
+
+let state={days:{},set:{cl:28,pl:5},contra:[]};
+let sel=TODAY,vm=[dt(TODAY).getUTCFullYear(),dt(TODAY).getUTCMonth()],X=null,prev=null,ref=null,saveT=null,inflight=0,writing=Promise.resolve();
+
+const methodAt=n=>{let m='keine';for(const c of [...state.contra].sort((a,b)=>a.from<b.from?-1:1))if(toN(c.from)<=n)m=c.m;return m};
+const kindAt=n=>(CT[methodAt(n)]||CT.keine).k;
+
+function derive(){
+ const D=state.days;
+ const fd=Object.keys(D).filter(k=>D[k].f>0).map(toN).sort((a,b)=>a-b);
+ const periods=[];
+ for(const n of fd){const p=periods[periods.length-1];if(p&&n-p.end<=2)p.end=n;else periods.push({start:n,end:n})}
+ const starts=periods.map(p=>p.start);
+ const lens=[];for(let i=1;i<starts.length;i++){const l=starts[i]-starts[i-1];if(l>=18&&l<=50)lens.push(l)}
+ const r=lens.slice(-6),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const cl=r.length?Math.round(avg(r)):+state.set.cl||28;
+ const pls=periods.slice(-6).map(p=>p.end-p.start+1).filter((v,i,a)=>i<a.length-1||periods[periods.length-1].end<TODAY-1);
+ const pl=pls.length?Math.round(avg(pls)):+state.set.pl||5;
+ let next=null;
+ if(starts.length){next=starts[starts.length-1]+cl;if(next<=TODAY)next=TODAY+1}
+ return {periods,starts,lens,cl,pl,next,var:r.length>1?[Math.min(...r),Math.max(...r)]:null};
+}
+
+function phaseOf(d,L,O,P){return d<=P?'men':d<O-1?'fol':d<=O+1?'ovu':d>L-5?'pms':'lut'}
+function info(n){
+ const {starts,periods,cl,pl,next}=X;
+ if(!starts.length)return null;
+ let i=-1;for(let k=0;k<starts.length;k++)if(starts[k]<=n)i=k;
+ if(i<0)return null;
+ const last=starts.length-1;let s,L,pred=false,P;
+ if(i<last){s=starts[i];L=starts[i+1]-s;P=periods[i].end-s+1}
+ else if(n<next){s=starts[i];L=next-s;P=periods[i].end-s+1;if(periods[i].end>=TODAY-1)P=Math.max(P,pl)}
+ else{pred=true;s=next;L=cl;while(n>=s+L)s+=L;P=pl}
+ const d=n-s+1,O=Math.max(L-14,P+2),nph=phaseOf(d,L,O,P),k=kindAt(n),hc=k!=='nat';
+ const f=hc?null:(d===O||d===O-1)?3:(d>=O-3&&d<=O+1)?2:(d>=O-5&&d<=O+1)?1:0;
+ return {s,L,d,O,P,pred,nph,ph:hc&&nph!=='men'?'hc':nph,f,hc,k,late:!pred&&i===last&&TODAY-s+1>cl};
+}
+
+const G=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s));
+function horm(d,O){
+ return {e2:.12+(d<=O-1?.82*G(d,O-1,3.6):.82*G(d,O-1,1.4))+(d>O?.42*G(d,O+7,3):0),p4:.05+(d>O?.9*G(d,O+7,3.3):0),lh:.07+.9*G(d,O-.6,.8),fsh:.18+.22*G(d,2,3)+.42*G(d,O-.6,.9)};
+}
+const lv=v=>v<.3?'niedrig':v<.6?'mittel':'hoch';
+const drop=n=>Array.from({length:n},()=>'<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0C6 0 0 7 0 10.5a6 6 0 0 0 12 0C12 7 6 0 6 0z" fill="currentColor"/></svg>').join('');
+
+/* strip */
+function drawStrip(){
+ let h=`<button class="arr" type="button" data-sh="-7" aria-label="Woche zurück">‹</button>`;
+ for(let k=-3;k<=3;k++){
+  const n=sel+k,rec=state.days[toS(n)],I=info(n),c=['sd'];
+  if(rec&&rec.f>0)c.push('flow');else if(I&&n>TODAY&&I.d<=I.P)c.push('pred');else if(I&&I.f>0)c.push('fer');
+  if(n===sel)c.push('sel');if(n===TODAY)c.push('today');
+  h+=`<button type="button" class="${c.join(' ')}" data-n="${n}" aria-label="${fmtL(n)}"><small>${n===TODAY?'Heute':WD[dt(n).getUTCDay()]}</small><i>${dt(n).getUTCDate()}</i></button>`;
+ }
+ $('strip').innerHTML=h+`<button class="arr" type="button" data-sh="7" aria-label="Woche vor">›</button>`;
+}
+$('strip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sh)go(sel+ +b.dataset.sh);else go(+b.dataset.n)});
+function go(n){sel=n;const d=dt(n);vm=[d.getUTCFullYear(),d.getUTCMonth()];render()}
+
+/* hero */
+const hero=$('hero');
+function drawHero(){
+ const W=hero.clientWidth;if(!W)return;
+ const I=info(sel),cx=W/2,cy=W/2,R=W/2-16,ri=R-Math.max(20,W*.07);
+ let s=`<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient><clipPath id="hc"><circle cx="${cx}" cy="${cy}" r="${ri}"/></clipPath></defs>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${ri+10}" fill="var(--b)" opacity=".25"/><circle cx="${cx}" cy="${cy}" r="${ri}" fill="url(#hg)"/>`;
+ s+=`<g clip-path="url(#hc)"><g class="glow" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx-ri*.55}" cy="${cy-ri*.6}" r="${ri*.75}" fill="#fff" opacity=".16"/><circle cx="${cx+ri*.7}" cy="${cy+ri*.65}" r="${ri*.6}" fill="#fff" opacity=".1"/></g></g>`;
+ const star=(x,y,r)=>`<path d="M${x} ${y-r}Q${x+r*.18} ${y-r*.18} ${x+r} ${y}Q${x+r*.18} ${y+r*.18} ${x} ${y+r}Q${x-r*.18} ${y+r*.18} ${x-r} ${y}Q${x-r*.18} ${y-r*.18} ${x} ${y-r}Z" fill="#fff"/>`;
+ s+=`<g opacity=".85">${star(cx+ri*.55,cy-ri*.55,ri*.09)}${star(cx+ri*.72,cy-ri*.3,ri*.045)}${star(cx-ri*.62,cy+ri*.45,ri*.06)}</g>`;
+ if(I){
+  const L=I.L,st=2*Math.PI/L,dr=Math.min(W*.022,Math.PI*R/L*.42);
+  for(let k=1;k<=L;k++){
+   const n=I.s+k-1,rec=state.days[toS(n)],ph=I.hc&&k>I.P?'hc':phaseOf(k,L,I.O,I.P);
+   const a=(k-1)*st,x=cx+R*Math.sin(a),y=cy-R*Math.cos(a);
+   let fill=ph==='hc'?'var(--line)':PH[ph].c,op=1,r=dr;
+   if(ph==='men'&&!(rec&&rec.f>0)){op=.4}
+   if(!I.hc&&ph==='ovu'&&k!==I.O){fill='#c79bff'}
+   if(!I.hc&&ph==='fol'&&k>=I.O-5){fill='#c79bff'}
+   if(n===sel){r=dr*1.7}
+   s+=`<circle class="dotr" data-n="${n}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" opacity="${op}" ${n===sel?'stroke="var(--card)" stroke-width="3"':''}/>`;
+   if(n===TODAY&&n!==sel){s+=`<circle cx="${x}" cy="${y}" r="${dr+4}" fill="none" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>`}
+   if(rec&&!(rec.f>0)&&((rec.s&&rec.s.length)||rec.m)){const rr=R-dr-7;s+=`<circle cx="${cx+rr*Math.sin(a)}" cy="${cy-rr*Math.cos(a)}" r="2.5" fill="var(--a)" pointer-events="none"/>`}
+  }
+ }else{
+  for(let k=0;k<28;k++){const a=k*2*Math.PI/28;s+=`<circle cx="${cx+R*Math.sin(a)}" cy="${cy-R*Math.cos(a)}" r="${W*.018}" fill="var(--line)"/>`}
+ }
+ hero.querySelector('svg')?.remove();
+ hero.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${W}">${s}</svg>`);
+ // text
+ let k='',big='',sub='',pl='';
+ if(!I){k='Willkommen';big='Hallo';sub='Trag deine letzte Periode ein'}
+ else{
+  const rec=state.days[toS(sel)];
+  const inPer=I.d<=I.P&&(rec&&rec.f>0||sel>TODAY||(!I.pred&&I.s+I.P-1>=TODAY));
+  k=inPer?'Periode':PH[I.ph].n;
+  big=inPer?'Tag '+I.d:'Tag '+I.d;
+  if(sel===TODAY){
+   if(I.late)sub=`Periode ${TODAY-I.s+1-X.cl} Tage überfällig`;
+   else if(inPer)sub=`Zyklustag ${I.d} von ${I.L}`;
+   else{const dn=X.next-TODAY,w=I.hc?'Blutung':'Periode';sub=dn===1?w+' morgen':`${w} in ${dn} Tagen`}
+  }else sub=fmtL(sel)+(sel>TODAY?' · Prognose':'');
+  pl=I.hc?(I.k==='sup'?'Kein Eisprung (Verhütung)':'Fruchtbarkeit nicht berechenbar'):`Fruchtbarkeit ${FERT[I.f]}`;
+ }
+ $('ht').innerHTML=`<div class="k">${esc(k)}</div><div class="big">${esc(big)}</div><div class="s">${esc(sub)}</div>${pl?`<div class="pl">${esc(pl)}</div>`:''}`;
+}
+hero.addEventListener('click',e=>{const t=e.target.closest('[data-n]');if(t)go(+t.dataset.n)});
+const roHero=new ResizeObserver(()=>drawHero());roHero.observe(hero);
+
+function drawCta(){
+ const I=info(sel);let h='';
+ if(sel<=TODAY){
+  const rec=state.days[toS(sel)];
+  if(rec&&rec.f>0)h=`<button class="btn soft" type="button" data-cta="off">Doch keine Blutung</button>`;
+  else h=`<button class="btn" type="button" data-cta="on">${sel===TODAY?'Periode heute eintragen':'Periode an diesem Tag'}</button>`;
+ }
+ $('cta').innerHTML=h;
+ let fw='';
+ if(I&&!I.hc){
+  let O=I.s+I.O-1;
+  if(sel>O+1){const s2=I.s+I.L;O=s2+Math.max(X.cl-14,X.pl+2)-1}
+  fw=`${sel>=O-5&&sel<=O+1?'Fruchtbare Tage jetzt':'Nächste fruchtbare Tage'}: ${fmt(O-5)} – ${fmt(O+1)}`;
+ }else if(I&&I.hc)fw='Verhütung: '+CT[methodAt(sel)].n;
+ $('fw').textContent=fw;
+}
+$('cta').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edit(r=>{r.f=b.dataset.cta==='on'?2:0},b.dataset.cta==='on'?'Periode eingetragen':'Blutung entfernt')});
+
+/* log */
+function drawLog(){
+ const rec=state.days[toS(sel)]||{},fut=sel>TODAY,m=CT[methodAt(sel)];
+ let h=`<div class="top" style="margin-bottom:12px"><h2 style="margin:0">${sel===TODAY?'Wie geht es dir heute?':fmtL(sel)}</h2>${sel!==TODAY?`<button class="chip" type="button" data-go="today">Zu heute</button>`:''}</div>`;
+ if(fut){h+=`<p class="note" style="margin:0">Das ist ein Tag in der Zukunft. Eintragen kannst du alles bis heute.</p>`;$('log').innerHTML=h;return}
+ h+=`<div class="row"><div class="lab">Blutung</div><div class="chips">${FLOW.map((t,i)=>`<button type="button" class="chip fl" data-f="${i}" aria-pressed="${(rec.f||0)===i}">${i?`<span style="display:inline-flex;gap:2px">${drop(i)}</span>`:''}${t}</button>`).join('')}</div></div>`;
+ if(m.d)h+=`<div class="row"><div class="lab">Verhütung</div><div class="chips"><button type="button" class="chip" data-p="1" aria-pressed="${!!rec.p}">${m.d}</button></div></div>`;
+ h+=`<div class="row"><div class="lab">Körper</div><div class="chips">${SYM.map(([k,t])=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${(rec.s||[]).includes(k)}">${t}</button>`).join('')}</div></div>`;
+ h+=`<div class="row"><div class="lab">Stimmung</div><div class="chips">${MOOD.map(([k,t])=>`<button type="button" class="chip" data-m="${k}" aria-pressed="${rec.m===k}">${t}</button>`).join('')}</div></div>`;
+ h+=`<div class="row"><div class="lab">Ausfluss</div><div class="chips">${MUC.map(([k,t])=>`<button type="button" class="chip" data-z="${k}" aria-pressed="${rec.z===k}">${t}</button>`).join('')}</div></div>`;
+ h+=`<div class="row"><label class="lab" for="noteIn" style="display:block">Notiz</label><textarea id="noteIn" placeholder="Training, Schlaf, was dir auffällt …">${esc(rec.n||'')}</textarea></div>`;
+ $('log').innerHTML=h;
+}
+$('log').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.go){go(TODAY);return}
+ if(D.f!=null)edit(r=>{r.f=+D.f});
+ else if(D.p)edit(r=>{r.p=!r.p});
+ else if(D.s)edit(r=>{const i=r.s.indexOf(D.s);i<0?r.s.push(D.s):r.s.splice(i,1)});
+ else if(D.m)edit(r=>{r.m=r.m===D.m?'':D.m});
+ else if(D.z)edit(r=>{r.z=r.z===D.z?'':D.z});
+});
+let noteT=null;
+$('log').addEventListener('input',e=>{if(e.target.id!=='noteIn')return;const v=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>edit(r=>{r.n=v},null,true),500)});
+
+function edit(fn,msg,quiet){
+ prev=JSON.stringify(state);
+ const k=toS(sel),r=Object.assign({f:0,s:[],m:'',n:'',z:'',p:false},state.days[k]);r.s=[...(r.s||[])];
+ fn(r);
+ const clean={};for(const[kk,v]of Object.entries(r))if(Array.isArray(v)?v.length:v)clean[kk]=v;
+ if(Object.keys(clean).length)state.days[k]=clean;else delete state.days[k];
+ save();
+ if(quiet){X=derive();drawHero();drawStrip();drawCal();drawPat();return}
+ const y=scrollY;render();scrollTo(0,y);if(msg)toast(msg);
+}
+let tT=null;
+function toast(m){$('toastMsg').textContent=m;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>{$('toast').hidden=true},5000)}
+$('undo').onclick=()=>{if(prev){state=JSON.parse(prev);prev=null;save();render()}$('toast').hidden=true};
+
+/* insights */
+function patterns(){
+ const res={};
+ for(const[k,r]of Object.entries(state.days)){
+  const n=toN(k);if(n>TODAY)continue;const I=info(n);if(!I)continue;
+  for(const it of [...(r.s||[]),r.m?'m:'+r.m:null].filter(Boolean)){const o=res[it]||(res[it]={n:0,by:{}});o.n++;o.by[I.nph]=(o.by[I.nph]||0)+1}
+ }
+ return res;
+}
+function drawIns(){
+ const I=info(sel);if(!I){$('ins').innerHTML='';return}
+ const P=PH[I.ph];let h='';
+ const hv=horm(I.d,I.O);
+ const hor=I.hc?(I.k==='sup'?'Deine Verhütung gibt gleichmäßig künstliche Hormone ab. Einen natürlichen Hormonzyklus mit Eisprung gibt es gerade nicht.':'Mit Gestagen-Verhütung schwanken die eigenen Hormone weniger stark. Ob ein Eisprung stattfindet, lässt sich per Kalender nicht sagen.'):P.hor;
+ h+=`<div class="ic hot"><div class="lab">Dein Körper ${sel===TODAY?'heute':'an diesem Tag'}</div><h3>${esc(I.d<=I.P&&!I.hc?'Periode':P.n)}</h3><p>${I.d<=I.P&&I.hc?'Blutungstage: Gönn dir Ruhe und Wärme, wenn du sie brauchst.':hor}</p></div>`;
+ const SP=I.d<=I.P?PH.men:P;
+ h+=`<div class="ic"><div class="lab">Bewegung</div><h3>${SP.sp}</h3><div class="meter">${[1,2,3,4,5].map(k=>`<i style="background:${k<=SP.lvl?'var(--a)':'var(--line)'}"></i>`).join('')}</div><ul>${SP.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+ const pt=patterns(),here=Object.entries(pt).filter(([k,o])=>(o.by[I.nph]||0)>=2).sort((a,b)=>b[1].by[I.nph]-a[1].by[I.nph]).slice(0,4);
+ h+=`<div class="ic"><div class="lab">Bei dir typisch in dieser Phase</div>${here.length?`<h3>${here.map(([k])=>esc(LBL[k])).join(', ')}</h3><p class="note">Aus deinen bisherigen Einträgen.</p>`:`<p>Noch zu wenig Einträge. Trag ein paar Tage lang ein, wie es dir geht; nach zwei, drei Zyklen siehst du hier, was dich in welcher Phase typischerweise erwartet.</p>`}</div>`;
+ $('ins').innerHTML=h;
+ $('ins').querySelector('.meter')&&0;
+}
+
+/* calendar */
+function drawCal(){
+ const[y,m]=vm;$('mon').textContent=MON[m]+' '+y;
+ const first=Math.round(Date.UTC(y,m,1)/DAY),off=(dt(first).getUTCDay()+6)%7,len=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="wd">${d}</div>`).join('');
+ const cells=Math.ceil((off+len)/7)*7;
+ for(let c=0;c<cells;c++){
+  const n=first-off+c,rec=state.days[toS(n)],I=info(n),cl=['cd'];
+  if(c<off||c>=off+len)cl.push('out');
+  if(rec&&rec.f>0)cl.push('flow');
+  else if(I&&n>TODAY&&I.d<=I.P)cl.push('pred');
+  else if(I&&I.f>0)cl.push('fer');
+  if(I&&!I.hc&&I.d===I.O&&!(rec&&rec.f>0))cl.push('ovu');
+  if(n===TODAY)cl.push('today');if(n===sel)cl.push('sel');
+  const sy=rec&&((rec.s&&rec.s.length)||rec.m||rec.n||rec.z);
+  h+=`<button type="button" class="${cl.join(' ')}" data-n="${n}" aria-label="${fmtL(n)}">${dt(n).getUTCDate()}${sy?'<i class="sy"></i>':''}</button>`;
+ }
+ $('cal').innerHTML=h;
+}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){go(+b.dataset.n);scrollTo({top:0,behavior:'smooth'})}});
+$('prev').onclick=()=>{vm=vm[1]?[vm[0],vm[1]-1]:[vm[0]-1,11];drawCal()};
+$('next').onclick=()=>{vm=vm[1]<11?[vm[0],vm[1]+1]:[vm[0]+1,0];drawCal()};
+
+/* hormones */
+const hb=$('horm');
+function drawHorm(){
+ const W=hb.clientWidth,H=hb.clientHeight;if(!W)return;
+ const I=info(sel);
+ if(I&&I.hc){hb.innerHTML='';hb.style.minHeight='0';$('hTitle').textContent='Hormone';$('hl').innerHTML='';$('hNote').textContent=I.k==='sup'?'Mit deiner Verhütung gibt es keinen natürlichen Hormonverlauf mit Eisprung. Deshalb zeigt die App hier keine Kurve.':'Mit Gestagen-Verhütung ist der natürliche Verlauf verändert und lässt sich nicht verlässlich darstellen.';return}
+ hb.style.minHeight='';$('hNote').textContent='Typischer Verlauf, an deine Zykluslänge angepasst. Keine Messwerte.';
+ const L=I?I.L:X.cl,O=I?I.O:X.cl-14,P=I?I.P:X.pl;
+ $('hTitle').textContent=I&&I.pred?'Hormone im erwarteten Zyklus':'Hormone in diesem Zyklus';
+ const ml=8,mr=8,mt=24,mb=40,iw=W-ml-mr,ih=H-mt-mb;
+ const x=d=>ml+(d-1)/(L-1)*iw,y=v=>mt+ih*(1-v);
+ let s='';
+ for(let k=1;k<=L;k++){const p=phaseOf(k,L,O,P),x0=k===1?ml:x(k-.5),x1=k===L?W-mr:x(k+.5);s+=`<rect x="${x0}" y="${mt+ih+6}" width="${Math.max(0,x1-x0-1)}" height="8" rx="3" fill="${PH[p].c}"/>`}
+ s+=`<line x1="${x(O)}" x2="${x(O)}" y1="${mt-4}" y2="${mt+ih}" stroke="var(--ferI)" stroke-dasharray="3 4"/><text x="${x(O)}" y="${mt-8}" text-anchor="middle" font-size="13" fill="var(--ferI)">Eisprung</text>`;
+ for(const k of ['fsh','lh','p4','e2']){let p='';for(let d=1;d<=L;d+=.25)p+=(p?'L':'M')+x(d).toFixed(1)+' '+y(horm(d,O)[k]).toFixed(1);s+=`<path d="${p}" fill="none" stroke="var(--${k})" stroke-width="${k==='e2'||k==='p4'?3.5:2}" stroke-linecap="round" ${k==='fsh'?'stroke-dasharray="1 5"':''}/>`}
+ const tks=[1];for(let t=7;t<L-2;t+=7)tks.push(t);tks.push(L);
+ tks.filter((t,i,a)=>W>=420||i%2===0||i===a.length-1).forEach(t=>{s+=`<text x="${x(t)}" y="${H-6}" text-anchor="${t===1?'start':t===L?'end':'middle'}" font-size="13" fill="var(--mute)">${t===1?'Tag 1':t}</text>`});
+ if(I){s+=`<line x1="${x(I.d)}" x2="${x(I.d)}" y1="${mt}" y2="${mt+ih+14}" stroke="var(--ink)" stroke-width="2"/>`;const hv=horm(I.d,O);for(const k of ['e2','p4','lh'])s+=`<circle cx="${x(I.d)}" cy="${y(hv[k])}" r="5" fill="var(--${k})" stroke="var(--card)" stroke-width="2"/>`;
+  $('hl').innerHTML=[['e2','Östrogen'],['p4','Progesteron'],['lh','LH'],['fsh','FSH']].map(([k,n])=>`<div><i class="dot" style="background:var(--${k})"></i>${n} <b>${lv(hv[k])}</b></div>`).join('')}
+ else $('hl').innerHTML='';
+ hb.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+const roH=new ResizeObserver(()=>drawHorm());roH.observe(hb);
+
+/* patterns table */
+function drawPat(){
+ const pt=Object.entries(patterns()).sort((a,b)=>b[1].n-a[1].n).slice(0,12);
+ if(!pt.length){$('pat').innerHTML=`<tr><td class="note">Sobald du Symptome oder Stimmungen einträgst, siehst du hier, in welcher Phase sie bei dir auftreten.</td></tr>`;return}
+ const sh={men:['Periode','Per.'],fol:['Follikel','Foll.'],ovu:['Eisprung','ES'],lut:['Luteal','Lut.'],pms:['Vor Per.','PMS']};
+ let h=`<tr><th></th>${PKEYS.map(p=>`<th><i class="dot" style="background:${PH[p].c}"></i><br><span class="lg">${sh[p][0]}</span><span class="sm">${sh[p][1]}</span></th>`).join('')}</tr>`;
+ for(const[k,o]of pt){
+  h+=`<tr><td><b>${esc(LBL[k]||k)}</b> <span class="note">${o.n}×</span></td>${PKEYS.map(p=>{const v=o.by[p]||0,sz=v?8+Math.round(16*v/o.n):0;return `<td>${v?`<span class="bub" title="${v}×" style="width:${sz}px;height:${sz}px;background:${PH[p].c}"></span>`:''}</td>`}).join('')}</tr>`;
+ }
+ $('pat').innerHTML=h;
+}
+
+/* stats */
+function drawStats(){
+ const s=X.starts;
+ $('stats').innerHTML=`<div><b>${X.cl} Tage</b><span>Ø Zyklus${X.lens.length?'':' (Annahme)'}</span></div><div><b>${X.pl} Tage</b><span>Ø Periode</span></div><div><b>${X.var?X.var[0]+'–'+X.var[1]:'–'}</b><span>Spanne letzte Zyklen</span></div><div><b>${s.length}</b><span>Perioden erfasst</span></div>`;
+ const rows=X.periods.map((p,i)=>({s:p.start,l:i<s.length-1?s[i+1]-p.start:null,p:p.end-p.start+1})).reverse().slice(0,8);
+ $('hist').innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${fmtL(r.s)}</td><td class="n">${r.l?r.l+' Tage':'läuft (Tag '+(TODAY-r.s+1)+')'}</td><td class="n">${r.p} Tage</td></tr>`).join(''):`<tr><td colspan="3" class="note">Noch nichts eingetragen.</td></tr>`;
+}
+
+/* settings */
+const ctOpts=Object.entries(CT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('ctIn').innerHTML=ctOpts;$('oCt').innerHTML=ctOpts;
+function drawSet(){
+ const cur=[...state.contra].sort((a,b)=>a.from<b.from?-1:1).pop();
+ $('ctIn').value=cur?cur.m:'keine';$('ctFrom').value=cur?cur.from:'';
+ $('ctNote').textContent=CTNOTE[(CT[$('ctIn').value]||CT.keine).k];
+ $('clIn').value=state.set.cl;$('plIn').value=state.set.pl;
+ $('bk').hidden=!PWA;
+}
+function setContra(){
+ prev=JSON.stringify(state);
+ const m=$('ctIn').value,from=$('ctFrom').value||toS(TODAY);
+ state.contra=state.contra.filter(c=>c.from!==from);state.contra.push({m,from});
+ save();render();toast('Verhütung gespeichert');
+}
+$('ctIn').onchange=setContra;$('ctFrom').onchange=setContra;
+$('clIn').onchange=e=>{state.set.cl=Math.min(45,Math.max(20,+e.target.value||28));save();render()};
+$('plIn').onchange=e=>{state.set.pl=Math.min(10,Math.max(2,+e.target.value||5));save();render()};
+$('wipe').onclick=()=>{$('wipeOk').hidden=false};
+$('wipeOk').onclick=()=>{prev=JSON.stringify(state);state={days:{},set:{cl:28,pl:5},contra:[]};$('wipeOk').hidden=true;save();render();toast('Alle Daten gelöscht')};
+$('goSet').onclick=()=>$('setBand').scrollIntoView({behavior:'smooth'});
+$('bkSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(body(),null,1)],{type:'application/json'}));a.download='zyklus-backup-'+toS(TODAY)+'.json';document.body.appendChild(a);a.click();a.remove()};
+$('bkLoad').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.days)throw 0;prev=JSON.stringify(state);state=norm(d);save();render();toast('Backup geladen')}catch(_){toast('Datei konnte nicht gelesen werden')}e.target.value=''};
+
+/* onboarding */
+$('oStart').max=toS(TODAY);$('oStart').value=toS(TODAY-7);
+$('oGo').onclick=()=>{
+ const v=$('oStart').value;if(!v)return;const s=Math.min(toN(v),TODAY),len=Math.min(10,Math.max(2,+$('oLen').value||5));
+ prev=JSON.stringify(state);
+ for(let k=0;k<len&&s+k<=TODAY;k++){const key=toS(s+k);state.days[key]=Object.assign({},state.days[key],{f:k<2?2:1})}
+ state.set.pl=len;
+ const m=$('oCt').value;if(m!=='keine')state.contra=[{m,from:toS(s)}];
+ save();go(TODAY);toast('Periode eingetragen');
+};
+
+function render(){
+ X=derive();
+ const I=info(sel);
+ document.body.dataset.ph=I?I.ph:'men';
+ const empty=!X.starts.length;
+ $('onb').hidden=!empty;$('heroWrap').hidden=empty;
+ drawStrip();drawHero();drawCta();drawLog();drawIns();drawCal();drawHorm();drawPat();drawStats();drawSet();
+}
+
+/* storage */
+function norm(d){return {days:d.days||{},set:Object.assign({cl:28,pl:5},d.set),contra:Array.isArray(d.contra)?d.contra:[]}}
+const body=()=>({days:state.days,set:state.set,contra:state.contra,v:2});
+const LS='zyklus-v1';
+function setStore(t){$('store').textContent=t}
+const okMsg=()=>PWA?'Gespeichert auf diesem Gerät':'Privat gespeichert, nur du siehst es';
+function save(){
+ clearTimeout(saveT);
+ saveT=setTimeout(()=>{
+  saveT=null;const b=body();
+  try{localStorage.setItem(LS,JSON.stringify(b))}catch(e){}
+  if(ref){inflight++;writing=writing.then(()=>ref.set(b)).then(()=>setStore(okMsg())).catch(()=>setStore('Speichern fehlgeschlagen, vorerst nur in diesem Browser')).finally(()=>{inflight--})}
+ },350);
+}
+let local=null;try{local=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+if(local&&local.days)state=norm(local);
+setStore(PWA?okMsg():'Gespeichert in diesem Browser');
+render();
+if(PWA&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+if(!PWA)(async()=>{
+ try{
+  if(!window.claude||!window.claude.use)return;
+  const[user,db]=await Promise.all([window.claude.use('user'),window.claude.use('db')]);
+  const id=user&&user.id?await user.id():null;
+  if(!db||!id)return;
+  ref=db.doc('data/users/'+id+'/zyklus');
+  setStore('Verbinde …');
+  const tm=setTimeout(()=>setStore('Speicher gerade nicht erreichbar, Änderungen bleiben in diesem Browser'),10000);
+  ref.onSnapshot(snap=>{
+   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+   clearTimeout(tm);setStore(okMsg());
+   if(saveT||inflight>0)return;
+   if(snap.exists){
+    const nb=norm(snap.data());
+    if(JSON.stringify(nb)!==JSON.stringify(norm(state))&&document.activeElement?.id!=='noteIn'){state=nb;render()}
+   }else if(Object.keys(state.days).length)save();
+  },()=>{clearTimeout(tm);ref=null;setStore('Gespeichert in diesem Browser')});
+ }catch(e){}
+})();
+}
+</script>
+
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body></html>
